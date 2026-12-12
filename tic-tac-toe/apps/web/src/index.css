@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/recursive/full.css';
+
+/*
+ * Design tokens: slate and chalk.
+ * The default Tailwind palette is cleared so only these colours can be used.
+ * Each player owns a chalk colour; it marks their pieces, their seat and their turn.
+ */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-board: #1e3b34; /* slate: the page itself */
+  --color-board-raised: #26493f; /* panels and inputs, a slightly lighter slate */
+  --color-chalk: #edebe3; /* text and grid lines */
+  --color-chalk-dim: #a9b8b1; /* secondary text */
+  --color-x: #f5cf5b; /* yellow chalk, player X */
+  --color-o: #8fd0f0; /* blue chalk, player O */
+  --color-alert: #f59a8b; /* coral chalk, problems */
+
+  --font-*: initial;
+  --font-sans: 'Recursive Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Recursive's variable axes give the type two voices from one family. */
+@utility type-chalk {
+  /* Casual, hand-drawn letterforms for headlines and game status. */
+  font-variation-settings:
+    'CASL' 1,
+    'CRSV' 0.5;
+}
+
+@utility type-code {
+  /* Monospaced for room codes, which people read aloud and type character by character. */
+  font-variation-settings:
+    'MONO' 1,
+    'CASL' 0;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-board text-chalk min-h-dvh font-sans antialiased;
+    /* Faint chalk dust, so the slate does not read as a flat UI colour. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-chalk);
+    outline-offset: 3px;
+  }
+}
+
+/*
+ * Chalk strokes draw themselves. Paths use pathLength="1", so the dash maths is the same for every
+ * shape. Used only when a move has been confirmed by the server, and once on the home page.
+ */
+@keyframes chalk-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.chalk-stroke {
+  stroke-dasharray: 1;
+  animation: chalk-draw var(--draw-duration, 320ms) cubic-bezier(0.45, 0.1, 0.3, 1)
+    var(--draw-delay, 0ms) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chalk-stroke {
+    animation: none;
+  }
+}
