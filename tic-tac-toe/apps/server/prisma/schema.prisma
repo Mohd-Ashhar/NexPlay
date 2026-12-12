@@ -1,0 +1,95 @@
+// Persistence model for the Tic Tac Toe server.
+//
+// Design:
+//   * `games` holds the authoritative current snapshot (board, status, turn) plus a `version`
+//     column used for optimistic concurrency control. Every accepted change increments it.
+//   * `players` holds the (at most two) seats. Only a SHA-256 hash of each seat token is stored.
+//   * `moves` is an append-only log written in the same transaction as the snapshot update. Its
+//     unique constraints are a database-level backstop: one move per turn, one mark per cell.
+//
+// Hand-written CHECK constraints (see the init migration) enforce board format, ranges and
+// status/turn consistency inside PostgreSQL itself.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PlayerSymbol {
+  X
+  O
+
+  @@map("player_symbol")
+}
+
+enum GameStatus {
+  WAITING_FOR_PLAYER
+  IN_PROGRESS
+  X_WON
+  O_WON
+  DRAW
+
+  @@map("game_status")
+}
+
+model Game {
+  id          String        @id @default(uuid()) @db.Uuid
+  roomCode    String        @unique @map("room_code") @db.VarChar(6)
+  status      GameStatus    @default(WAITING_FOR_PLAYER)
+  /// 9 characters, 'X' | 'O' | '-' (empty), indexed row * 3 + col.
+  board       String        @default("---------") @db.Char(9)
+  /// Non-null if and only if status = IN_PROGRESS (enforced by a CHECK constraint).
+  currentTurn PlayerSymbol? @map("current_turn")
+  /// Optimistic concurrency token: incremented by every accepted join or move.
+  version     Int           @default(0)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  finishedAt  DateTime?     @map("finished_at") @db.Timestamptz(3)
+
+  players Player[]
+  moves   Move[]
+
+  @@map("games")
+}
+
+model Player {
+  id        String       @id @default(uuid()) @db.Uuid
+  gameId    String       @map("game_id") @db.Uuid
+  symbol    PlayerSymbol
+  /// Hex SHA-256 of the seat token. The raw token is never persisted.
+  tokenHash String       @unique @map("token_hash") @db.Char(64)
+  joinedAt  DateTime     @default(now()) @map("joined_at") @db.Timestamptz(3)
+
+  game  Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  moves Move[]
+
+  /// At most one X and one O per game: a third seat is impossible at the database level.
+  @@unique([gameId, symbol])
+  @@map("players")
+}
+
+model Move {
+  id         String       @id @default(uuid()) @db.Uuid
+  gameId     String       @map("game_id") @db.Uuid
+  playerId   String       @map("player_id") @db.Uuid
+  symbol     PlayerSymbol
+  /// 0..8, row * 3 + col.
+  position   Int
+  /// 1..9, the turn number this move occupied.
+  moveNumber Int          @map("move_number")
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  /// One accepted move per turn number.
+  @@unique([gameId, moveNumber])
+  /// A cell can be claimed only once per game.
+  @@unique([gameId, position])
+  @@index([playerId])
+  @@map("moves")
+}

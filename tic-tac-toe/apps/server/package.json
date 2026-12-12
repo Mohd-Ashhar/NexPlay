@@ -5,14 +5,25 @@
   "description": "Authoritative Tic Tac Toe server: game engine, REST API and Socket.IO gateway.",
   "type": "module",
   "scripts": {
+    "postinstall": "prisma generate",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:coverage": "vitest run --coverage",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio"
   },
   "dependencies": {
-    "@ttt/shared": "*"
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@ttt/shared": "*",
+    "prisma": "^7.10.1"
   },
   "devDependencies": {
+    "@testcontainers/postgresql": "^12.2.2",
     "@vitest/coverage-v8": "^5.1.2"
   }
 }
