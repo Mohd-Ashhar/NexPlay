@@ -1,0 +1,18 @@
+{
+  "name": "@ttt/server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Authoritative Tic Tac Toe server: game engine, REST API and Socket.IO gateway.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@ttt/shared": "*"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2"
+  }
+}
