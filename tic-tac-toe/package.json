@@ -9,7 +9,7 @@
     "apps/*"
   ],
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.22.0"
   },
   "overrides": {
     "@prisma/config": {
@@ -21,6 +21,9 @@
   },
   "scripts": {
     "dev:db": "docker compose up -d --wait db",
+    "dev:server": "npm run dev -w @ttt/server",
+    "dev:web": "npm run dev -w @ttt/web",
+    "build:web": "npm run build -w @ttt/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "lint": "eslint .",
@@ -31,6 +34,7 @@
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.5",
     "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "prettier": "^3.10.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0",
