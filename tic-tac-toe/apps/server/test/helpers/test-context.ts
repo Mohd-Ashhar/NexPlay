@@ -1,5 +1,6 @@
 import type { GameStateDto, MoveIntent } from '@ttt/shared';
 
+import { createApp } from '../../src/http/app';
 import { silentLogger } from '../../src/lib/logger';
 import { GameRepository } from '../../src/repositories/game.repository';
 import { GameService, type GameServiceDeps, type Seat } from '../../src/services/game.service';
@@ -15,10 +16,14 @@ export class RecordingPublisher implements GameEventPublisher {
   }
 }
 
-type TestContextOptions = Partial<Omit<GameServiceDeps, 'repository'>>;
+interface TestContextOptions extends Partial<Omit<GameServiceDeps, 'repository'>> {
+  checkHealth?: () => Promise<void>;
+  allowedOrigins?: string[];
+}
 
-/** Real service wired to the integration-test database. */
+/** Real service + Express app wired to the integration-test database. */
 export function createTestContext(options: TestContextOptions = {}) {
+  const { checkHealth, allowedOrigins, ...serviceDeps } = options;
   const prisma = createTestPrisma();
   const repository = new GameRepository(prisma);
   const publisher = new RecordingPublisher();
@@ -26,13 +31,25 @@ export function createTestContext(options: TestContextOptions = {}) {
     repository,
     publisher,
     logger: silentLogger,
-    ...options,
+    ...serviceDeps,
   });
+  const app = createApp({
+    gameService: service,
+    logger: silentLogger,
+    allowedOrigins: allowedOrigins ?? [],
+    checkHealth:
+      checkHealth ??
+      (async () => {
+        await prisma.$queryRaw`SELECT 1`;
+      }),
+  });
+
   return {
     prisma,
     repository,
     publisher,
     service,
+    app,
     close: () => prisma.$disconnect(),
   };
 }

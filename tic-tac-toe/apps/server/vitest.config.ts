@@ -25,7 +25,12 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/generated/**'],
+      exclude: [
+        'src/generated/**',
+        // Process entrypoint (env loading, signals, process.exit). Its wiring is covered through
+        // buildServer() in test/integration/server.test.ts; the process itself by the Docker run.
+        'src/index.ts',
+      ],
       reporter: ['text', 'html'],
       thresholds: {
         // The game rules are pure and small: every line and branch must be exercised.
