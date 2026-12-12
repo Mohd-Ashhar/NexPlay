@@ -39,6 +39,7 @@ export interface GetGameResponse {
   you: SeatDto | null;
 }
 
+/** 200 with `ok` when the server and its database are reachable; 503 with `unavailable` otherwise. */
 export interface HealthResponse {
-  status: 'ok';
+  status: 'ok' | 'unavailable';
 }

@@ -15,6 +15,8 @@ export const ErrorCode = {
   NOT_A_PLAYER: 'NOT_A_PLAYER',
   /** No game exists for the room code. */
   ROOM_NOT_FOUND: 'ROOM_NOT_FOUND',
+  /** The requested API route does not exist. */
+  NOT_FOUND: 'NOT_FOUND',
   /** Both seats are already taken. */
   ROOM_FULL: 'ROOM_FULL',
   /** The game has ended (X_WON, O_WON or DRAW). */
@@ -40,6 +42,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   UNAUTHORIZED: 'Your seat could not be verified. Please join the game again.',
   NOT_A_PLAYER: 'You are not a player in this game.',
   ROOM_NOT_FOUND: 'No game exists with that room code.',
+  NOT_FOUND: 'The requested resource does not exist.',
   ROOM_FULL: 'This game already has two players.',
   GAME_ALREADY_FINISHED: 'This game has already finished.',
   GAME_NOT_STARTED: 'Waiting for the second player to join.',
