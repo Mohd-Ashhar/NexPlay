@@ -43,11 +43,14 @@ export const apiResponseHeaders: RequestHandler = (_req, res, next) => {
 export function requestLogger(logger: Logger): RequestHandler {
   return (req, res, next) => {
     const startedAt = process.hrtime.bigint();
+    // Captured now: Express rewrites req.url/req.path inside mounted routers (e.g. "/health" for
+    // "/api/health"), so by 'finish' they no longer describe the full request.
+    const path = req.originalUrl.split('?')[0] ?? req.originalUrl;
     res.on('finish', () => {
       const durationMs = Number(process.hrtime.bigint() - startedAt) / 1e6;
       logger.info('http_request', {
         method: req.method,
-        path: req.path,
+        path,
         status: res.statusCode,
         durationMs: Math.round(durationMs * 10) / 10,
       });
