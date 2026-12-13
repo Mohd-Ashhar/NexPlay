@@ -1,0 +1,17 @@
+# Keep build contexts small and free of local state and secrets.
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log
+
+# Regenerated inside the image (`prisma generate`).
+apps/server/src/generated
+
+# Test artefacts
+**/test-results
+**/playwright-report
+**/blob-report
