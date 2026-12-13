@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Compiles the Unity project's runtime scripts outside Unity, under Unity's constraints:
+    - netstandard2.1 is the API surface Unity exposes ("API Compatibility Level: .NET Standard 2.1"),
+      so a call to an API Unity does not have fails to compile here too;
+    - C# 9 is the newest language version Unity's compiler accepts;
+    - the assembly name matches the Unity assembly definition, so `internal` visibility and
+      InternalsVisibleTo behave exactly as they do in Unity.
+    The sources stay in the Unity project: there is one copy of the code.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>WeaponSystem.Runtime</AssemblyName>
+    <RootNamespace>WeaponSystem</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../UnityProject/Assets/WeaponSystem/Runtime/**/*.cs" />
+  </ItemGroup>
+
+</Project>
