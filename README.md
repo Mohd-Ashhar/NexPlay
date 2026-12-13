@@ -1,5 +1,7 @@
 # NexPlay: Technical Lead Assignment
 
+[![CI](https://github.com/Mohd-Ashhar/NexPlay/actions/workflows/ci.yml/badge.svg)](https://github.com/Mohd-Ashhar/NexPlay/actions/workflows/ci.yml)
+
 Solutions to both problem statements:
 
 | Problem | Folder | What it is |
@@ -172,6 +174,11 @@ npx playwright install chromium          # first run only
 npm run test:e2e
 ```
 
+Every push and pull request runs all of the above in GitHub Actions
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): formatting, lint, type checks, unit and
+integration tests, the end-to-end suite against a freshly built Compose stack, and the
+weapon-system tests.
+
 ---
 
 ## Problem 2: Weapon system
@@ -267,6 +274,7 @@ use the same API and events.
 
 ```
 .
+├── .github/workflows/ci.yml    CI: lint, type checks, all test suites
 ├── docs/
 │   ├── tic-tac-toe/            HLD.md, LLD.md
 │   └── weapon-system/          DESIGN.md

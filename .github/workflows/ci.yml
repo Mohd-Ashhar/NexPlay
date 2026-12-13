@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch makes an older run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tic-tac-toe:
+    name: 'Tic Tac Toe: lint, types, unit and integration tests'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tic-tac-toe
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: tic-tac-toe/.nvmrc
+          cache: npm
+          cache-dependency-path: tic-tac-toe/package-lock.json
+
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+
+      # Integration tests start PostgreSQL with Testcontainers, using the runner's Docker.
+      - run: npm test
+
+  e2e:
+    name: 'Tic Tac Toe: end-to-end tests against the Docker stack'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tic-tac-toe
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: tic-tac-toe/.nvmrc
+          cache: npm
+          cache-dependency-path: tic-tac-toe/package-lock.json
+
+      - run: npm ci
+
+      - name: Build and start the stack (as a reviewer would)
+        run: docker compose up --build --detach --wait
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - run: npm run test:e2e
+
+      - name: Container logs
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Upload Playwright report and traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            tic-tac-toe/e2e/playwright-report
+            tic-tac-toe/e2e/test-results
+          retention-days: 7
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down --volumes
+
+  weapon-system:
+    name: 'Weapon system: C# build and NUnit tests'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      # Compiles the Unity project's sources as netstandard2.1 with C# 9 and runs the EditMode tests.
+      - run: ./weapon-system/run-tests.sh
