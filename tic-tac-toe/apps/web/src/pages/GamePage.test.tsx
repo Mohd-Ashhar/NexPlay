@@ -1,5 +1,5 @@
 import type { AckResponse, GameStateDto } from '@ttt/shared';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,10 +40,16 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-function latestSocket(): FakeSocket {
-  const socket = sockets.at(-1);
-  if (!socket) throw new Error('No socket was created');
-  return socket;
+/**
+ * The socket the page opened. It is created in a useEffect, which React runs after the render
+ * commits, so a test must wait for it rather than assume it exists once the UI has rendered.
+ */
+function latestSocket(): Promise<FakeSocket> {
+  return waitFor(() => {
+    const socket = sockets.at(-1);
+    if (!socket) throw new Error('No socket was created');
+    return socket;
+  });
 }
 
 function renderGame(path = `/game/${ROOM}`, state?: unknown) {
@@ -81,7 +87,7 @@ async function seatedAsX(game: GameStateDto = makeGame()) {
   });
   renderGame();
   await screen.findByRole('heading', { level: 1 });
-  const socket = latestSocket();
+  const socket = await latestSocket();
   socket.serverEmit('connect');
   return socket;
 }
@@ -109,7 +115,7 @@ describe('recovering after a page refresh', () => {
     await screen.findByRole('heading', { name: 'Your turn' });
 
     expect(cell(1, 1)).toHaveAttribute('aria-disabled', 'true');
-    latestSocket().serverEmit('connect');
+    (await latestSocket()).serverEmit('connect');
     expect(cell(1, 1)).toHaveAttribute('aria-disabled', 'false');
   });
 
@@ -245,7 +251,7 @@ describe('live updates', () => {
     });
     const view = renderGame();
     await screen.findByRole('heading', { name: 'Your turn' });
-    const socket = latestSocket();
+    const socket = await latestSocket();
 
     view.unmount();
 
@@ -275,7 +281,7 @@ describe('joining', () => {
     expect(await screen.findByRole('heading', { name: "X's turn" })).toBeInTheDocument();
     expect(gameApi.joinGame).toHaveBeenCalledWith(ROOM, null);
     expect(loadSeat(ROOM)).toEqual({ playerToken: O_TOKEN, symbol: 'O' });
-    expect(latestSocket().auth).toEqual({ roomCode: ROOM, playerToken: O_TOKEN });
+    expect((await latestSocket()).auth).toEqual({ roomCode: ROOM, playerToken: O_TOKEN });
   });
 
   it('takes the seat without a second click when arriving from the join form', async () => {
