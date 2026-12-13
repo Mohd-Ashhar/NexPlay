@@ -1,0 +1,14 @@
+{
+  "name": "@ttt/e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "End-to-end tests: two real browsers playing against the running stack.",
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}

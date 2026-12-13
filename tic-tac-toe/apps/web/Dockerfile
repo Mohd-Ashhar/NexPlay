@@ -10,6 +10,7 @@ COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
+COPY e2e/package.json e2e/
 # No install scripts are needed for the client (and the server's postinstall is not wanted here).
 RUN npm ci --workspace @ttt/web --ignore-scripts
 COPY packages/shared packages/shared

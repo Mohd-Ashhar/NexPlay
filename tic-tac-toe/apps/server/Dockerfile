@@ -18,6 +18,7 @@ COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
+COPY e2e/package.json e2e/
 # The server's postinstall runs `prisma generate`, which needs the schema and config.
 COPY apps/server/prisma apps/server/prisma
 COPY apps/server/prisma.config.ts apps/server/
