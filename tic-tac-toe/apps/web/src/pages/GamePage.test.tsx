@@ -177,6 +177,35 @@ describe('making moves', () => {
     expect(cell(3, 3)).toHaveAccessibleName('Row 3, column 3: empty');
   });
 
+  it.each([
+    {
+      reason: 'an occupied cell',
+      game: makeGame({ version: 2, board: board('X--', '-O-', '---') }),
+      target: [2, 2] as const,
+      code: 'CELL_OCCUPIED' as const,
+      text: 'That cell is already taken.',
+    },
+    {
+      reason: "the opponent's turn",
+      game: makeGame({ version: 2, currentTurn: 'O', board: board('X--', '---', '---') }),
+      target: [3, 3] as const,
+      code: 'NOT_YOUR_TURN' as const,
+      text: "It's not your turn.",
+    },
+  ])('sends a move on $reason and shows the error the server returns', async (example) => {
+    const socket = await seatedAsX(example.game);
+    socket.onAck = () =>
+      Promise.resolve({ ok: false, error: { code: example.code, message: 'rejected' } });
+
+    const [row, col] = example.target;
+    await userEvent.click(cell(row, col));
+
+    expect(socket.sent).toEqual([
+      { event: 'game:move', args: [{ row: row - 1, col: col - 1, expectedVersion: 2 }] },
+    ]);
+    expect(await screen.findByRole('alert')).toHaveTextContent(example.text);
+  });
+
   it('asks the server for the truth when an acknowledgement never arrives', async () => {
     const socket = await seatedAsX();
     const synced = makeGame({ version: 2, currentTurn: 'O', board: board('---', '---', '--X') });

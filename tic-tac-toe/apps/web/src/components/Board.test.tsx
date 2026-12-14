@@ -45,7 +45,7 @@ describe('Board', () => {
     expect(cell(2, 3)).toHaveAttribute('aria-disabled', 'false');
   });
 
-  it('ignores clicks on occupied cells', async () => {
+  it('sends clicks on occupied cells too, so the server can reject them with a reason', async () => {
     const onPlay = vi.fn();
     render(
       <Board
@@ -58,11 +58,29 @@ describe('Board', () => {
     );
 
     await userEvent.click(cell(1, 1));
-    expect(onPlay).not.toHaveBeenCalled();
+    expect(onPlay).toHaveBeenCalledWith(0, 0);
     expect(cell(1, 1)).toHaveAttribute('aria-disabled', 'true');
   });
 
-  it('ignores every click when it is not the player’s turn, but keeps cells focusable', async () => {
+  it('sends clicks made out of turn when the board accepts input', async () => {
+    const onPlay = vi.fn();
+    render(
+      <Board
+        board={board('---', '---', '---')}
+        winningLine={null}
+        winner={null}
+        interactive={false}
+        acceptsInput
+        onPlay={onPlay}
+      />,
+    );
+
+    await userEvent.click(cell(2, 2));
+    expect(onPlay).toHaveBeenCalledWith(1, 1);
+    expect(cell(2, 2)).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('ignores every click when the board does not accept input, but keeps cells focusable', async () => {
     const onPlay = vi.fn();
     render(
       <Board

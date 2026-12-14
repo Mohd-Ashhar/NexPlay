@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { makeGame, waitingGame } from '../../test/fixtures';
 import {
+  canAttemptMove,
   canPlay,
   initialSessionState,
   sessionReducer,
@@ -178,5 +179,27 @@ describe('canPlay', () => {
     ['a seatless tab', [{ type: 'loaded', game: makeGame(), presence, seat: null }]],
   ])('is false when %s', (_case, actions) => {
     expect(canPlay(run(...actions))).toBe(false);
+  });
+});
+
+describe('canAttemptMove', () => {
+  const connected: SessionAction = { type: 'connection_changed', status: 'connected' };
+
+  it.each<[string, SessionAction[]]>([
+    ['it is this seat’s turn', [loadedAsX(), connected]],
+    ["it is the opponent's turn", [loadedAsX(makeGame({ currentTurn: 'O' })), connected]],
+  ])('is true for a connected, idle seat in a game in progress when %s', (_case, actions) => {
+    expect(canAttemptMove(run(...actions))).toBe(true);
+  });
+
+  it.each<[string, SessionAction[]]>([
+    ['not yet connected', [loadedAsX()]],
+    ['reconnecting', [loadedAsX(), { type: 'connection_changed', status: 'reconnecting' }]],
+    ['a move is awaiting the server', [loadedAsX(), connected, { type: 'move_submitted' }]],
+    ['the game is over', [loadedAsX(makeGame({ status: 'X_WON', currentTurn: null })), connected]],
+    ['the game has not started', [loadedAsX(waitingGame()), connected]],
+    ['a seatless tab', [{ type: 'loaded', game: makeGame(), presence, seat: null }]],
+  ])('is false when %s', (_case, actions) => {
+    expect(canAttemptMove(run(...actions))).toBe(false);
   });
 });

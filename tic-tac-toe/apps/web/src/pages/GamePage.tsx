@@ -34,7 +34,9 @@ function RoomNotFound({ roomCode }: { roomCode: string }) {
 function GameRoom({ roomCode }: { roomCode: string }) {
   const location = useLocation();
   const autoJoin = (location.state as { autoJoin?: boolean } | null)?.autoJoin === true;
-  const { state, canPlay, play, join, dismissNotice } = useGameSession(roomCode, { autoJoin });
+  const { state, canPlay, canAttemptMove, play, join, dismissNotice } = useGameSession(roomCode, {
+    autoJoin,
+  });
   const newGame = useStartGame();
   const { phase, game, seat } = state;
 
@@ -111,6 +113,7 @@ function GameRoom({ roomCode }: { roomCode: string }) {
         winningLine={game.winningLine}
         winner={game.winner}
         interactive={canPlay}
+        acceptsInput={canAttemptMove}
         busy={state.pendingMove}
         previewSymbol={seat}
         onPlay={play}

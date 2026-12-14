@@ -7,8 +7,14 @@ interface BoardProps {
   board: BoardMatrix;
   winningLine: CellCoordinate[] | null;
   winner: PlayerSymbol | null;
-  /** True only when this player may place a mark right now. */
+  /** True only when this player may place a mark right now (their turn, connected, idle). */
   interactive: boolean;
+  /**
+   * True when clicks are sent to the server at all: a seated, connected player in a game in
+   * progress. Clicks on cells that are not playable (occupied, or not this player's turn) are still
+   * sent, so the server rejects them and the player sees why. Defaults to `interactive`.
+   */
+  acceptsInput?: boolean;
   /** Waiting for the server to acknowledge a move. */
   busy?: boolean;
   /** This player's symbol, previewed faintly on empty cells while it is their turn. */
@@ -81,13 +87,15 @@ function WinningStroke({
 
 /**
  * The 3×3 board. It renders server state only; clicking a cell sends an intent through `onPlay`
- * and nothing changes until the server answers.
+ * and nothing changes until the server answers. The board does not judge whether a move is legal:
+ * an occupied cell or an out-of-turn click is still sent, and the server's error is shown.
  */
 export function Board({
   board,
   winningLine,
   winner,
   interactive,
+  acceptsInput = interactive,
   busy = false,
   previewSymbol = null,
   onPlay,
@@ -116,10 +124,14 @@ export function Board({
                 aria-disabled={!playable}
                 aria-label={`Row ${rowIndex + 1}, column ${colIndex + 1}: ${cell ?? 'empty'}`}
                 onClick={() => {
-                  if (playable) onPlay?.(rowIndex, colIndex);
+                  if (acceptsInput) onPlay?.(rowIndex, colIndex);
                 }}
                 className={`group relative rounded-sm p-[15%] focus-visible:outline-offset-[-8px] ${
-                  playable ? 'hover:bg-chalk/5 cursor-pointer' : 'cursor-default'
+                  playable
+                    ? 'hover:bg-chalk/5 cursor-pointer'
+                    : acceptsInput
+                      ? 'cursor-not-allowed'
+                      : 'cursor-default'
                 }`}
               >
                 {cell ? (

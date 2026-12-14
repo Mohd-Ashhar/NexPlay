@@ -214,8 +214,11 @@ Each layer assumes the one before it might be bypassed:
 5. **Rules.** The engine checks status, bounds, turn and cell.
 6. **Persistence.** The version-conditional `UPDATE`, unique constraints and CHECK constraints.
 
-The client's own checks (board disabled when it is not your turn, while a move is pending, or
-while disconnected) are for usability only; the server repeats all of them.
+The client does not judge whether a move is legal. While it holds a seat, is connected, has no
+move pending and the game is in progress, any click on the board is sent as an intent; an occupied
+cell or an out-of-turn click comes back as `CELL_OCCUPIED` or `NOT_YOUR_TURN` and is shown as a
+notice. The client only highlights the cells that would be legal (for usability), and holds back
+clicks while a move is pending or the socket is down, so nothing is queued and replayed later.
 
 ## 8. Concurrency
 
@@ -273,8 +276,10 @@ if its `version` is lower than the one held.
 | `playing` | This tab holds a seat; the socket is open or reconnecting |
 | `failed` | The snapshot could not be loaded |
 
-A move is allowed only when the phase is `playing`, the socket is connected, no move is pending,
-and the game says it is this seat's turn.
+A click on the board is sent to the server (`canAttemptMove`) when the phase is `playing`, the
+socket is connected, no move is pending and the game is `IN_PROGRESS`. Cells are highlighted as
+playable (`canPlay`) only when, in addition, it is this seat's turn and the cell is empty; the
+server decides whether the move is legal and its error is shown otherwise.
 
 **Recovery paths:**
 

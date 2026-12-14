@@ -50,6 +50,8 @@ The first build downloads base images and takes a few minutes. Stop the game wit
 Each browser tab holds its own seat, so two tabs of one browser can play each other. Things worth
 trying:
 
+- Click a square when it is not your turn, or a square that is already taken: the server rejects
+  the move and the page shows why ("It's not your turn." / "That cell is already taken.").
 - Refresh either tab mid-game: the board and your seat come back.
 - Open the invite link in a third tab: it shows the game is full, read-only.
 - Navigate one player's tab to another site, then press Back: the opponent sees them go offline
@@ -158,8 +160,8 @@ npm run format:check
 |---|---|---|
 | `packages/shared` | 50 | Schemas, room-code and token formats, normalisation |
 | `apps/server` | 240 | Rules engine (100% coverage enforced); repository against real PostgreSQL, including concurrent writes and constraint violations; REST API; Socket.IO with real clients (moves, races, presence, reconnection); a full server restart mid-game |
-| `apps/web` | 70 | Session reducer, board and page behaviour against a fake socket, error messages, seat storage |
-| `e2e` (Playwright) | 14 | 7 scenarios in desktop and mobile Chrome: a full game to a win, a draw, joining by link and by code, a full room, an unknown room, refresh recovery, presence |
+| `apps/web` | 81 | Session reducer, board and page behaviour against a fake socket, error messages, seat storage |
+| `e2e` (Playwright) | 16 | 8 scenarios in desktop and mobile Chrome: a full game to a win, a draw, invalid-move errors, joining by link and by code, a full room, an unknown room, refresh recovery, presence |
 
 Integration tests start a disposable PostgreSQL with Testcontainers and apply the real migrations,
 so nothing is mocked. Set `DATABASE_URL_TEST` to use an existing database instead. For a coverage

@@ -11,6 +11,7 @@ import {
 } from '../api/socket-client';
 import { clearSeat, loadSeat, saveSeat } from '../session/seat-store';
 import {
+  canAttemptMove,
   canPlay,
   initialSessionState,
   sessionReducer,
@@ -164,7 +165,7 @@ export function useGameSession(roomCode: string, { autoJoin = false } = {}) {
   function play(row: number, col: number): void {
     const socket = socketRef.current;
     const { game } = state;
-    if (!socket || !game || !canPlay(state)) return;
+    if (!socket || !game || !canAttemptMove(state)) return;
 
     dispatch({ type: 'move_submitted' });
     sendMove(socket, { row, col, expectedVersion: game.version }, ACK_TIMEOUT_MS).then(
@@ -192,5 +193,12 @@ export function useGameSession(roomCode: string, { autoJoin = false } = {}) {
     dispatch({ type: 'notice_dismissed', id });
   }
 
-  return { state, canPlay: canPlay(state), play, join, dismissNotice };
+  return {
+    state,
+    canPlay: canPlay(state),
+    canAttemptMove: canAttemptMove(state),
+    play,
+    join,
+    dismissNotice,
+  };
 }

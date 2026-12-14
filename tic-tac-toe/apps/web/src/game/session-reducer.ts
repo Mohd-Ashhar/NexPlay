@@ -164,6 +164,24 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
 }
 
 /** True when this tab may place a mark right now. A UX gate only: the server re-checks all of it. */
+/**
+ * True when a click on the board is sent to the server: this tab holds a seat, is connected, has no
+ * move awaiting an answer, and the game is in progress. Whether the move is legal (whose turn it is,
+ * whether the cell is free) is decided by the server, which answers with an error the UI shows.
+ */
+export function canAttemptMove(state: SessionState): boolean {
+  const { game, seat } = state;
+  return (
+    state.phase === 'playing' &&
+    state.connection === 'connected' &&
+    !state.pendingMove &&
+    seat !== null &&
+    game !== null &&
+    game.status === 'IN_PROGRESS'
+  );
+}
+
+/** True only when this seat may place a mark right now; used to highlight playable cells. */
 export function canPlay(state: SessionState): boolean {
   const { game, seat } = state;
   return (

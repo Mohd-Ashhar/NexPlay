@@ -68,6 +68,34 @@ test.describe('playing a game', () => {
   });
 });
 
+test.describe('invalid moves', () => {
+  test('playing out of turn or on a taken square shows the error the server returns', async ({
+    newPlayer,
+  }) => {
+    const x = await newPlayer();
+    const o = await newPlayer();
+    await joinByLink(o.page, await startGame(x.page));
+
+    // Cells that are not a legal move are aria-disabled, which Playwright treats as not clickable,
+    // but a real click on them still reaches the page, so force the click as a player's mouse would.
+    // O tries to move first: the server rejects it, the board is unchanged.
+    await cell(o.page, 2, 2).click({ force: true });
+    await expect(o.page.getByRole('alert')).toHaveText(/It's not your turn\./);
+    await expect(cell(o.page, 2, 2)).toHaveAccessibleName('Row 2, column 2: empty');
+
+    await play(x.page, 1, 1);
+
+    // O tries the square X just took.
+    await cell(o.page, 1, 1).click({ force: true });
+    await expect(o.page.getByRole('alert')).toHaveText(/That cell is already taken\./);
+    await expect(cell(o.page, 1, 1)).toHaveAccessibleName('Row 1, column 1: X');
+
+    // The game carries on normally after the errors.
+    await play(o.page, 2, 2);
+    await expect(heading(x.page)).toHaveText('Your turn');
+  });
+});
+
 test.describe('joining', () => {
   test('a friend can join by typing the room code on the start page', async ({ newPlayer }) => {
     const x = await newPlayer();
